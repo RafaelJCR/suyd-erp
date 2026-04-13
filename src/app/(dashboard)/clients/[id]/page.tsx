@@ -6,10 +6,9 @@ import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { ArrowLeft, Mail, Phone, Building2, MapPin, Calendar, MessageSquare, PhoneCall, Video, StickyNote, Plus, Loader2 } from "lucide-react"
+import { ArrowLeft, Mail, Phone, Building2, MapPin, Calendar, PhoneCall, Video, StickyNote, Plus, Loader2 } from "lucide-react"
 
 interface Interaction { id: string; type: string; description: string; date: string; user: { name: string } }
 interface ClientData {
