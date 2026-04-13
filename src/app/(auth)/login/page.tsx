@@ -16,6 +16,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
+  const [demoLoading, setDemoLoading] = useState(false)
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -78,8 +79,40 @@ export default function LoginPage() {
               className="bg-slate-800 border-slate-700 text-white placeholder:text-slate-500"
             />
           </div>
-          <Button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700" disabled={loading}>
+          <Button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700" disabled={loading || demoLoading}>
             {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Signing in...</> : "Sign in"}
+          </Button>
+          <div className="relative my-2">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-slate-700" />
+            </div>
+            <div className="relative flex justify-center text-xs">
+              <span className="bg-slate-900 px-2 text-slate-500">or</span>
+            </div>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full border-slate-700 bg-slate-800/50 text-slate-300 hover:bg-slate-800 hover:text-white"
+            disabled={loading || demoLoading}
+            onClick={async () => {
+              setDemoLoading(true)
+              setError("")
+              const res = await signIn("credentials", {
+                email: "employee@suyd.com",
+                password: "employee123",
+                redirect: false,
+              })
+              if (res?.error) {
+                setError("Demo account not available")
+                setDemoLoading(false)
+                return
+              }
+              router.push("/")
+              router.refresh()
+            }}
+          >
+            {demoLoading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading demo...</> : "Try Demo Account"}
           </Button>
           <p className="text-center text-sm text-slate-400">
             Don&apos;t have an account?{" "}
