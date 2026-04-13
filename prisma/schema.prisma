@@ -1,0 +1,116 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  EMPLOYEE
+}
+
+enum InteractionType {
+  CALL
+  EMAIL
+  MEETING
+  NOTE
+}
+
+enum SaleStatus {
+  PENDING
+  CONFIRMED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  password     String
+  role         Role          @default(EMPLOYEE)
+  createdAt    DateTime      @default(now())
+  clients      Client[]
+  interactions Interaction[]
+  sales        Sale[]
+
+  @@map("users")
+}
+
+model Client {
+  id           String        @id @default(cuid())
+  name         String
+  email        String?
+  phone        String?
+  company      String?
+  address      String?
+  notes        String?
+  createdBy    String
+  createdAt    DateTime      @default(now())
+  user         User          @relation(fields: [createdBy], references: [id])
+  interactions Interaction[]
+  sales        Sale[]
+
+  @@map("clients")
+}
+
+model Interaction {
+  id          String          @id @default(cuid())
+  clientId    String
+  userId      String
+  type        InteractionType
+  description String
+  date        DateTime        @default(now())
+  client      Client          @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  user        User            @relation(fields: [userId], references: [id])
+
+  @@map("interactions")
+}
+
+model Product {
+  id          String     @id @default(cuid())
+  name        String
+  sku         String     @unique
+  description String?
+  price       Decimal    @db.Decimal(10, 2)
+  stock       Int        @default(0)
+  minStock    Int        @default(5)
+  category    String?
+  createdAt   DateTime   @default(now())
+  saleItems   SaleItem[]
+
+  @@map("products")
+}
+
+model Sale {
+  id        String     @id @default(cuid())
+  clientId  String
+  userId    String
+  status    SaleStatus @default(PENDING)
+  total     Decimal    @db.Decimal(10, 2)
+  notes     String?
+  createdAt DateTime   @default(now())
+  client    Client     @relation(fields: [clientId], references: [id])
+  user      User       @relation(fields: [userId], references: [id])
+  items     SaleItem[]
+
+  @@map("sales")
+}
+
+model SaleItem {
+  id        String  @id @default(cuid())
+  saleId    String
+  productId String
+  quantity  Int
+  unitPrice Decimal @db.Decimal(10, 2)
+  subtotal  Decimal @db.Decimal(10, 2)
+  sale      Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id])
+
+  @@map("sale_items")
+}
